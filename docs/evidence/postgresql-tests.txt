@@ -1,0 +1,23 @@
+/usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_01_crud_and_lifecycle (__main__.Acceptance.test_01_crud_and_lifecycle) ... CASE 1: {"api": [201, 200, 200, {"id": 7, "status": "done"}, {"id": 7, "status": "archived"}], "sql": {"status": "archived", "approvals": 1}, "history": ["create", "edit", "start", "submit", "return", "submit", "approve", "archive"], "results": 2}
+ok
+test_02_validation_and_constraints (__main__.Acceptance.test_02_validation_and_constraints) ... CASE 2: {"api_422": {"empty_title": {"detail": "Проверьте поля: Название."}, "long_title": {"detail": "Проверьте поля: Название."}, "status": {"detail": "Проверьте поля: status."}, "assignee": {"detail": "Выберите существующего исполнителя."}, "priority": {"detail": "Проверьте поля: Приоритет."}}, "api_title_160": 201, "sql_constraints": {"not_null": "23502", "check_title": "23514", "check_status": "23514", "check_priority": "23514", "foreign_key": "23503", "unique_email": "23505"}}
+ok
+test_03_persistence_after_restart (__main__.Acceptance.test_03_persistence_after_restart) ... CASE 3: {"after_restart": 200, "id": 7, "title": "Проверить реестр"}
+ok
+test_04_transaction_rollback (__main__.Acceptance.test_04_transaction_rollback) ... CASE 4: {"api_status": 500, "api_body": {"detail": "Демонстрационный сбой. Изменение статуса и запись истории отменены."}, "sql_before": {"status": "review", "approvals": 0}, "sql_after": {"status": "review", "approvals": 0}, "sql_successful_retry": {"status": "done", "approvals": 1}}
+ok
+test_05_parallel_and_repeat_approval (__main__.Acceptance.test_05_parallel_and_repeat_approval) ... CASE 5: {"api_parallel": [200, 409], "api_repeat": 409, "sql": {"status": "done", "approvals": 1}}
+ok
+test_06_role_access (__main__.Acceptance.test_06_role_access) ... CASE 6: {"foreign_detail": 403, "foreign_write": 403, "employee_approval": 403, "wrong_password": 401, "admin_create": 201, "admin_update": 200}
+ok
+test_07_migration_and_index (__main__.Acceptance.test_07_migration_and_index) ... CASE 7: {"sql_before": {"id": 1, "title": "Старое поручение", "description": "До миграции"}, "sql_after": {"id": 1, "title": "Старое поручение", "description": "До миграции", "priority": "normal"}, "api_after_migration": 200, "explain": [{"QUERY PLAN": "Nested Loop"}, {"QUERY PLAN": "  ->  Nested Loop"}, {"QUERY PLAN": "        ->  Index Scan using assignments_assignee_due_idx on assignments a"}, {"QUERY PLAN": "              Index Cond: (assignee_id = '1'::smallint)"}, {"QUERY PLAN": "        ->  Index Scan using users_pkey on users assignee"}, {"QUERY PLAN": "              Index Cond: (id = '1'::smallint)"}, {"QUERY PLAN": "  ->  Index Scan using users_pkey on users creator"}, {"QUERY PLAN": "        Index Cond: (id = a.creator_id)"}]}
+ok
+test_08_backup_restore (__main__.Acceptance.test_08_backup_restore) ... CASE 8: {"tool": "pg_dump + pg_restore", "file_bytes": 20733, "restored_rows": {"users": 4, "assignments": 6, "assignment_results": 2, "assignment_history": 13}, "new_source_assignment": 7, "restored_matches_snapshot": true, "restored_api": 200}
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 16.298s
+
+OK

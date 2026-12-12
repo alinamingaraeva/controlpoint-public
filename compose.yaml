@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: controlpoint
+      POSTGRES_USER: controlpoint
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python -m controlpoint.setup_demo first}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U controlpoint -d controlpoint"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - db_data:/var/lib/postgresql/data
+  app:
+    build: .
+    environment:
+      PGHOST: db
+      PGDATABASE: ${CONTROLPOINT_DATABASE:-controlpoint}
+      PGUSER: controlpoint
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run python -m controlpoint.setup_demo first}
+      CONTROLPOINT_DEMO: "1"
+      CONTROLPOINT_SECRET: ${CONTROLPOINT_SECRET:?Run python -m controlpoint.setup_demo first}
+      CONTROLPOINT_DEMO_PASSWORD: ${CONTROLPOINT_DEMO_PASSWORD:?Run python -m controlpoint.setup_demo first}
+      CONTROLPOINT_HOST: 0.0.0.0
+      CONTROLPOINT_PORT: "8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CONTROLPOINT_PUBLIC_PORT:-8765}:8000"
+volumes:
+  db_data:
